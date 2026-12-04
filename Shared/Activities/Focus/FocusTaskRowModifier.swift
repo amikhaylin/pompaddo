@@ -85,6 +85,7 @@ struct FocusTaskRowModifier: ViewModifier {
                     }
                     if timerSaveUnfinished {
                         focus.tomatoesCount += 1
+                        focus.focusStats += timer.previousSessionPassed
                     }
                     focusTask.task = nil
                     viewMode = 0

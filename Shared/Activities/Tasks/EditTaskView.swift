@@ -304,7 +304,7 @@ struct EditTaskView: View {
                     Image("tomato")
                     Text("\(task.tomatoesCount)")
                     Image(systemName: "stopwatch")
-                    Text("\(Int((task.tomatoesCount * 25) / 60))h\(Int((task.tomatoesCount * 25) % 60))m ")
+                    Text(TimeInterval(task.focusStats).hoursMinutes)
                 }
                 
                 HStack {
@@ -313,7 +313,7 @@ struct EditTaskView: View {
                     Image("tomato")
                     Text("\(totalFocused)")
                     Image(systemName: "stopwatch")
-                    Text("\(Int((totalFocused * 25) / 60))h\(Int((totalFocused * 25) % 60))m ")
+                    Text(task.getTotalFocusTime().hoursMinutes)
                 }
             }
             
@@ -383,5 +383,15 @@ struct EditTaskView: View {
     
     EditTaskView(task: previewer!.task)
         .modelContainer(previewer!.container)
+}
+
+extension TimeInterval {
+    var hoursMinutes: String {
+        let totalMinutes = Int(self) / 60
+        let hours = totalMinutes / 60
+        let minutes = totalMinutes % 60
+
+        return "\(hours)h \(minutes)m "
+    }
 }
 // swiftlint:enable type_body_length

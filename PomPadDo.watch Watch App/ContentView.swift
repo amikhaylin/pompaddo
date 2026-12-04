@@ -166,6 +166,7 @@ struct ContentView: View {
         .onChange(of: timer.sessionsCounter, { _, newValue in
             if let task = focusTask.task, newValue > 0 {
                 task.tomatoesCount += 1
+                task.focusStats += timer.previousSessionPassed
             }
         })
         .onChange(of: scenePhase) { _, newPhase in

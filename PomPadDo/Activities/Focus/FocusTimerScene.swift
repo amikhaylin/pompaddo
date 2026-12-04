@@ -120,6 +120,7 @@ struct FocusTimerScene: Scene {
         .onChange(of: timer.sessionsCounter, { _, newValue in
             if let task = focusTask.task, newValue > 0 {
                 task.tomatoesCount += 1
+                task.focusStats += timer.previousSessionPassed
             }
         })
     }

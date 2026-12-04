@@ -54,6 +54,7 @@ struct ProjectTaskModifier: ViewModifier {
                             }
                             if timerSaveUnfinished {
                                 focus.tomatoesCount += 1
+                                focus.focusStats += timer.previousSessionPassed
                             }
                             focusTask.task = nil
                         }
@@ -141,6 +142,7 @@ struct ProjectTaskModifier: ViewModifier {
                         }
                         if timerSaveUnfinished {
                             focus.tomatoesCount += 1
+                            focus.focusStats += timer.previousSessionPassed
                         }
                         focusTask.task = nil
                     } label: {
