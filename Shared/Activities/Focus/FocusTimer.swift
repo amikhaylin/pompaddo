@@ -52,6 +52,7 @@ class FocusTimer {
     private var workSessionsCount: Int
     
     private(set) var secondsPassed: Int = 0
+    private(set) var previousSessionPassed: Int = 0
     private(set) var fractionPassed: Double = 0
     private(set) var dateStarted: Date = Date.now
     private var currentDate: Date = Calendar.current.startOfDay(for: Date.now)
@@ -80,12 +81,15 @@ class FocusTimer {
     var secondsPassedString: String {
         return Common.formatSeconds(secondsPassed)
     }
+    
     var secondsLeft: Int {
         Int(duration) - secondsPassed
     }
+    
     var secondsLeftString: String {
         return Common.formatSeconds(secondsLeft)
     }
+    
     var fractionLeft: Double {
         1.0 - fractionPassed
     }
@@ -151,6 +155,7 @@ class FocusTimer {
     func pause() {
         stopTimer()
         secondsPassedBeforePause = secondsPassed
+        previousSessionPassed = secondsPassed
         dateStarted = Date.now
         state = .paused
     }
@@ -159,6 +164,7 @@ class FocusTimer {
         state = .idle
         stopTimer()
         dateStarted = Date.now
+//        previousSessionPassed = secondsPassed
         secondsPassed = 0
         fractionPassed = 0
         secondsPassedBeforePause = 0
@@ -284,6 +290,7 @@ class FocusTimer {
             self.secondsPassedBeforePause = 0
             self.skip() // to switch mode
             self.dateStarted = Date.now
+            self.previousSessionPassed = self.secondsPassed
             self.secondsPassed = 0
             self.fractionPassed = 0
             self.state = .running

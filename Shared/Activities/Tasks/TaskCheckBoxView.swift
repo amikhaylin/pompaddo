@@ -29,6 +29,7 @@ struct TaskCheckBoxView: View {
                     }
                     if timerSaveUnfinished {
                         focus.tomatoesCount += 1
+                        focus.focusStats += timer.previousSessionPassed
                     }
                     focusTask.task = nil
                 }

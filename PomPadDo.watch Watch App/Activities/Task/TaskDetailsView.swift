@@ -177,6 +177,7 @@ struct TaskDetailsView: View {
                         }
                         if timerSaveUnfinished {
                             focusedTask.tomatoesCount += 1
+                            focusedTask.focusStats += timer.previousSessionPassed
                         }
                         focusTask.task = nil
                         presentationMode.wrappedValue.dismiss()

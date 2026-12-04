@@ -132,6 +132,7 @@ struct MainView: View {
     private func incrementFocusTaskTomatoesIfNeeded(newValue: Int) {
         guard newValue > 0, let task = focusTask.task else { return }
         task.tomatoesCount += 1
+        task.focusStats += timer.previousSessionPassed
     }
     
     @MainActor

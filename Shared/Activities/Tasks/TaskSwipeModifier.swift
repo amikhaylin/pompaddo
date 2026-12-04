@@ -34,6 +34,7 @@ struct TaskSwipeModifier: ViewModifier {
                             }
                             if timerSaveUnfinished {
                                 focus.tomatoesCount += 1
+                                focus.focusStats += timer.previousSessionPassed
                             }
                             focusTask.task = nil
                         }
@@ -80,6 +81,7 @@ struct TaskSwipeModifier: ViewModifier {
                         }
                         if timerSaveUnfinished {
                             focus.tomatoesCount += 1
+                            focus.focusStats += timer.previousSessionPassed
                         }
                         focusTask.task = nil
                     } label: {
@@ -103,16 +105,12 @@ struct TaskSwipeModifier: ViewModifier {
             }
         #else
             .swipeActions(edge: .leading, allowsFullSwipe: false) {
-                if let subtasks = task.subtasks {
-                    NavigationLink {
-                        SubtasksListView(list: $list,
-                                      title: task.name,
-                                      mainTask: task)
-                    } label: {
-                        Label("Open subtasks", systemImage: "arrow.right")
-                    }
-                } else {
-                    EmptyView()
+                NavigationLink {
+                    SubtasksListView(list: $list,
+                                  title: task.name,
+                                  mainTask: task)
+                } label: {
+                    Label("Open subtasks", systemImage: "arrow.right")
                 }
             }
         #endif

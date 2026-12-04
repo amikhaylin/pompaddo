@@ -142,6 +142,7 @@ struct FocusTimerView: View {
                                                 showingSaveSessionAlert.toggle()
                                                 if let task = focusTask.task {
                                                     task.tomatoesCount += 1
+                                                    task.focusStats += timer.previousSessionPassed
                                                 }
                                                 timer.reset()
                                                 if timer.mode == .pause || timer.mode == .longbreak {

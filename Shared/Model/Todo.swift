@@ -69,6 +69,7 @@ class Todo: Hashable {
     var customRepeatType: CustomRepeationType? = CustomRepeationType.days
     var deadline: Date?
     var deletionDate: Date?
+    var focusStats: Int = 0
     
     @Relationship(deleteRule: .cascade, inverse: \Todo.parentTask)
     var subtasks: [Todo]? = [Todo]()
@@ -94,7 +95,8 @@ class Todo: Hashable {
          customRepeatValue: Int = 2,
          customRepeatType: CustomRepeationType? = CustomRepeationType.days,
          deadline: Date? = nil,
-         deletionDate: Date? = nil) {
+         deletionDate: Date? = nil,
+         focusStats: Int = 0) {
         self.name = name
         self.dueDate = dueDate
         self.completed = completed
@@ -117,6 +119,7 @@ class Todo: Hashable {
         self.customRepeatType = customRepeatType
         self.deadline = deadline
         self.deletionDate = deletionDate
+        self.focusStats = focusStats
     }
     
     func hash(into hasher: inout Hasher) {
@@ -300,6 +303,18 @@ extension Todo {
         if let subtasks = self.subtasks {
             for subtask in subtasks {
                 result += subtask.getTotalFocus()
+            }
+        }
+        
+        return result
+    }
+    
+    func getTotalFocusTime() -> TimeInterval {
+        var result: TimeInterval = TimeInterval(self.focusStats)
+        
+        if let subtasks = self.subtasks {
+            for subtask in subtasks {
+                result += subtask.getTotalFocusTime()
             }
         }
         
