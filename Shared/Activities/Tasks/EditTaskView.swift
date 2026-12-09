@@ -132,6 +132,11 @@ struct EditTaskView: View {
                         }
                     }
                 }
+                
+                if task.repeation == .weekdays {
+                    WeekdayPicker(selection: $task.selectedWeekdays)
+                        .padding(.vertical, 4)
+                }
             }
             
             Section("Reminder") {
@@ -392,6 +397,41 @@ extension TimeInterval {
         let minutes = totalMinutes % 60
 
         return "\(hours)h \(minutes)m "
+    }
+}
+
+struct WeekdayPicker: View {
+    @Binding var selection: [Int]
+
+    private var orderedWeekdays: [Int] {
+        let first = Calendar.current.firstWeekday
+        return (0..<7).map { ((first - 1 + $0) % 7) + 1 }
+    }
+
+    var body: some View {
+        let calendar = Calendar.current
+        HStack(spacing: 6) {
+            ForEach(orderedWeekdays, id: \.self) { weekday in
+                let isOn = selection.contains(weekday)
+                Button {
+                    if isOn {
+                        selection.removeAll { $0 == weekday }
+                    } else {
+                        selection.append(weekday)
+                        selection.sort()
+                    }
+                } label: {
+                    Text(calendar.veryShortWeekdaySymbols[weekday - 1])
+                        .font(.caption.bold())
+                        .frame(width: 32, height: 32)
+                        .background(isOn ? Color.accentColor : Color.secondary.opacity(0.15))
+                        .foregroundStyle(isOn ? Color.white : Color.primary)
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(calendar.weekdaySymbols[weekday - 1])
+            }
+        }
     }
 }
 // swiftlint:enable type_body_length
