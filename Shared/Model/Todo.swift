@@ -14,6 +14,7 @@ enum RepeationMode: String, Identifiable, CaseIterable, Codable {
     case none = "None"
     case daily = "Daily"
     case weekly = "Weekly"
+    case weekdays = "Weekdays"
     case monthly = "Monthly"
     case yearly = "Yearly"
     case custom = "Custom"
@@ -70,6 +71,7 @@ class Todo: Hashable {
     var deadline: Date?
     var deletionDate: Date?
     var focusStats: Int = 0
+    var selectedWeekdays: [Int] = []
     
     @Relationship(deleteRule: .cascade, inverse: \Todo.parentTask)
     var subtasks: [Todo]? = [Todo]()
@@ -96,7 +98,8 @@ class Todo: Hashable {
          customRepeatType: CustomRepeationType? = CustomRepeationType.days,
          deadline: Date? = nil,
          deletionDate: Date? = nil,
-         focusStats: Int = 0) {
+         focusStats: Int = 0,
+         selectedWeekdays: [Int] = []) {
         self.name = name
         self.dueDate = dueDate
         self.completed = completed
@@ -120,6 +123,7 @@ class Todo: Hashable {
         self.deadline = deadline
         self.deletionDate = deletionDate
         self.focusStats = focusStats
+        self.selectedWeekdays = selectedWeekdays
     }
     
     func hash(into hasher: inout Hasher) {
@@ -149,6 +153,7 @@ extension Todo {
         
         task.customRepeatType = self.customRepeatType
         task.customRepeatValue = self.customRepeatValue
+        task.selectedWeekdays = self.selectedWeekdays
         
         task.completed = false
         task.completionDate = nil
@@ -249,7 +254,31 @@ extension Todo {
                                                         value: self.customRepeatValue,
                                                         to: Calendar.current.startOfDay(for: dueDate))
             }
+        case .weekdays:
+            if let next = self.nextScheduledWeekday(after: dueDate) {
+                self.dueDate = next
+            }
         }
+    }
+    
+    private func nextScheduledWeekday(after date: Date) -> Date? {
+        let calendar = Calendar.current
+        let selected = Set(self.selectedWeekdays)
+
+        guard !selected.isEmpty else {
+            return calendar.date(byAdding: .day, value: 1,
+                                 to: calendar.startOfDay(for: date))
+        }
+
+        var candidate = calendar.startOfDay(for: date)
+        for _ in 0..<7 {
+            guard let next = calendar.date(byAdding: .day, value: 1, to: candidate) else { return nil }
+            candidate = next
+            if selected.contains(calendar.component(.weekday, from: candidate)) {
+                return candidate
+            }
+        }
+        return nil
     }
     
     func nextWeek() {
