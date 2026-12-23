@@ -164,7 +164,6 @@ class FocusTimer {
         state = .idle
         stopTimer()
         dateStarted = Date.now
-//        previousSessionPassed = secondsPassed
         secondsPassed = 0
         fractionPassed = 0
         secondsPassedBeforePause = 0

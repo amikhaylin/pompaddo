@@ -9,6 +9,7 @@
 import SwiftUI
 import SwiftData
 import SwiftDataTransferrable
+import CloudStorage
 
 @main
 struct PomPadDoMacApp: App {
@@ -24,6 +25,9 @@ struct PomPadDoMacApp: App {
                            workSessionsCount: 4)
     
     @State var focusTask = FocusTask()
+    
+    @CloudStorage("timerSaveUnifinished") private var timerSaveUnfinished: Bool = false
+    @CloudStorage("timerSaveStats") private var timerSaveStats: Bool = false
     
     @State var sharedModelContainer: ModelContainer = {
         let schema = Schema([
@@ -384,6 +388,15 @@ struct PomPadDoMacApp: App {
                             .keyboardShortcut("s", modifiers: [.command, .shift])
                         } else {
                             Button {
+                                timer.pause()
+                                if let task = focusTask.task {
+                                    if timerSaveUnfinished && timer.mode == .work {
+                                        task.tomatoesCount += 1
+                                    }
+                                    if timerSaveStats && timer.mode == .work {
+                                        task.focusStats += timer.previousSessionPassed
+                                    }
+                                }
                                 timer.reset()
                             } label: {
                                 Image(systemName: "stop.fill")

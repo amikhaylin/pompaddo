@@ -21,6 +21,7 @@ struct TaskSwipeModifier: ViewModifier {
     @Bindable var task: Todo
     @Binding var list: SideBarItem?
     @CloudStorage("timerSaveUnifinished") private var timerSaveUnfinished: Bool = false
+    @CloudStorage("timerSaveStats") private var timerSaveStats: Bool = false
     
     func body(content: Content) -> some View {
         content
@@ -28,13 +29,16 @@ struct TaskSwipeModifier: ViewModifier {
                 Button {
                     if !task.completed {
                         if let focus = focusTask.task, task == focus {
+                            timer.pause()
+                            if timerSaveUnfinished && timer.mode == .work {
+                                focus.tomatoesCount += 1
+                            }
+                            if timerSaveStats && timer.mode == .work {
+                                focus.focusStats += timer.previousSessionPassed
+                            }
                             timer.reset()
                             if timer.mode == .pause || timer.mode == .longbreak {
                                 timer.skip()
-                            }
-                            if timerSaveUnfinished {
-                                focus.tomatoesCount += 1
-                                focus.focusStats += timer.previousSessionPassed
                             }
                             focusTask.task = nil
                         }
@@ -75,13 +79,16 @@ struct TaskSwipeModifier: ViewModifier {
                 
                 if let focus = focusTask.task, focus == task {
                     Button {
+                        timer.pause()
+                        if timerSaveUnfinished && timer.mode == .work {
+                            focus.tomatoesCount += 1
+                        }
+                        if timerSaveStats && timer.mode == .work {
+                            focus.focusStats += timer.previousSessionPassed
+                        }
                         timer.reset()
                         if timer.mode == .pause || timer.mode == .longbreak {
                             timer.skip()
-                        }
-                        if timerSaveUnfinished {
-                            focus.tomatoesCount += 1
-                            focus.focusStats += timer.previousSessionPassed
                         }
                         focusTask.task = nil
                     } label: {

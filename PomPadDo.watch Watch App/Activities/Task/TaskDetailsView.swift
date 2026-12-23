@@ -20,6 +20,7 @@ struct TaskDetailsView: View {
     @Bindable var task: Todo
     @Binding var list: SideBarItem?
     @CloudStorage("timerSaveUnifinished") private var timerSaveUnfinished: Bool = false
+    @CloudStorage("timerSaveStats") private var timerSaveStats: Bool = false
     
     var body: some View {
         ScrollView(.vertical) {
@@ -171,13 +172,16 @@ struct TaskDetailsView: View {
                 
                 if let focusedTask = focusTask.task, focusedTask == task {
                     Button {
+                        timer.pause()
+                        if timerSaveUnfinished && timer.mode == .work {
+                            focusedTask.tomatoesCount += 1
+                        }
+                        if timerSaveStats && timer.mode == .work {
+                            focusedTask.focusStats += timer.previousSessionPassed
+                        }
                         timer.reset()
                         if timer.mode == .pause || timer.mode == .longbreak {
                             timer.skip()
-                        }
-                        if timerSaveUnfinished {
-                            focusedTask.tomatoesCount += 1
-                            focusedTask.focusStats += timer.previousSessionPassed
                         }
                         focusTask.task = nil
                         presentationMode.wrappedValue.dismiss()

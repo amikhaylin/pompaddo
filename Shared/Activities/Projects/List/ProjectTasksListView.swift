@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import CloudStorage
 
 struct ProjectTasksListView: View {
     @Environment(\.modelContext) private var modelContext
@@ -24,6 +25,9 @@ struct ProjectTasksListView: View {
     @State private var statusToEdit: Status?
     
     @State private var newTaskToStatus: Status?
+    
+    @CloudStorage("timerSaveUnifinished") private var timerSaveUnfinished: Bool = false
+    @CloudStorage("timerSaveStats") private var timerSaveStats: Bool = false
     
     var searchResults: [Todo] {
         if searchText.isEmpty {
@@ -121,7 +125,9 @@ struct ProjectTasksListView: View {
                                               project: project,
                                               context: modelContext,
                                               focusTask: focusTask,
-                                              timer: timer)
+                                              timer: timer,
+                                              timerSaveUnfinished: timerSaveUnfinished,
+                                              timerSaveStats: timerSaveStats)
                         }
                         return true
                     }
