@@ -440,7 +440,9 @@ extension Todo {
                                  project: Project,
                                  context: ModelContext,
                                  focusTask: FocusTask,
-                                 timer: FocusTimer) {
+                                 timer: FocusTimer,
+                                 timerSaveUnfinished: Bool,
+                                 timerSaveStats: Bool) {
         
         if self.parentTask != nil {
             self.disconnectFromParentTask()
@@ -450,6 +452,13 @@ extension Todo {
         
         if status.clearFocus {
             if let focus = focusTask.task, self == focus {
+                timer.pause()
+                if timerSaveUnfinished && timer.mode == .work {
+                    self.tomatoesCount += 1
+                }
+                if timerSaveStats && timer.mode == .work {
+                    self.focusStats += timer.previousSessionPassed
+                }
                 timer.reset()
                 if timer.mode == .pause || timer.mode == .longbreak {
                     timer.skip()

@@ -14,6 +14,7 @@ struct SettingsView: View {
     @CloudStorage("timerLongBreakSession") private var timerLongBreakSession: Double = UserDefaults.standard.value(forKey: "timerLongBreakSession") as? Double ?? 1200.0
     @CloudStorage("timerWorkSessionsCount") private var timerWorkSessionsCount: Double = UserDefaults.standard.value(forKey: "timerWorkSessionsCount") as? Double ?? 4.0
     @CloudStorage("timerSaveUnifinished") private var timerSaveUnfinished: Bool = false
+    @CloudStorage("timerSaveStats") private var timerSaveStats: Bool = false
     
     @AppStorage("showDeadlinesSection") var showDeadlinesSection: Bool = true
     @AppStorage("showAllSection") var showAllSection: Bool = true
@@ -68,6 +69,8 @@ struct SettingsView: View {
                 }
                 
                 Toggle("Save unfinished sessions to a task", isOn: $timerSaveUnfinished)
+                    .toggleStyle(.switch)
+                Toggle("Save timer stats to a task", isOn: $timerSaveStats)
                     .toggleStyle(.switch)
                 
                 Button {

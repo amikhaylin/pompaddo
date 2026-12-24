@@ -27,6 +27,7 @@ struct TaskRowModifier: ViewModifier {
     @Query var groups: [ProjectGroup]
     @State private var renameTask: Todo?
     @CloudStorage("timerSaveUnifinished") private var timerSaveUnfinished: Bool = false
+    @CloudStorage("timerSaveStats") private var timerSaveStats: Bool = false
     
     func body(content: Content) -> some View {
        content
@@ -61,13 +62,17 @@ struct TaskRowModifier: ViewModifier {
                 Button {
                     if !task.completed {
                         if let focus = focusTask.task, task == focus {
+                            timer.pause()
+                            if timerSaveUnfinished && timer.mode == .work {
+                                focus.tomatoesCount += 1
+                            }
+                            if timerSaveStats && timer.mode == .work {
+                                focus.focusStats += timer.previousSessionPassed
+                            }
+
                             timer.reset()
                             if timer.mode == .pause || timer.mode == .longbreak {
                                 timer.skip()
-                            }
-                            if timerSaveUnfinished {
-                                focus.tomatoesCount += 1
-                                focus.focusStats += timer.previousSessionPassed
                             }
                             focusTask.task = nil
                         }
@@ -164,13 +169,16 @@ struct TaskRowModifier: ViewModifier {
                 
                 if let focus = focusTask.task, focus == task {
                     Button {
+                        timer.pause()
+                        if timerSaveUnfinished && timer.mode == .work {
+                            focus.tomatoesCount += 1
+                        }
+                        if timerSaveStats && timer.mode == .work {
+                            focus.focusStats += timer.previousSessionPassed
+                        }
                         timer.reset()
                         if timer.mode == .pause || timer.mode == .longbreak {
                             timer.skip()
-                        }
-                        if timerSaveUnfinished {
-                            focus.tomatoesCount += 1
-                            focus.focusStats += timer.previousSessionPassed
                         }
                         focusTask.task = nil
                     } label: {
@@ -367,7 +375,9 @@ struct TaskRowModifier: ViewModifier {
                                                   project: project,
                                                   context: modelContext,
                                                   focusTask: focusTask,
-                                                  timer: timer)
+                                                  timer: timer,
+                                                  timerSaveUnfinished: timerSaveUnfinished,
+                                                  timerSaveStats: timerSaveStats)
                             } label: {
                                 Text(status.name)
                             }
