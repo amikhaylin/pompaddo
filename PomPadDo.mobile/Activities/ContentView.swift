@@ -14,8 +14,8 @@ import CloudStorage
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(Refresher.self) var refresher
+    @EnvironmentObject var selectedTasks: SelectedTasks
     @State private var showInspector = InspectorToggler()
-    @StateObject private var selectedTasks = SelectedTasks()
     @Binding var selectedSideBarItem: SideBarItem?
     @Binding var selectedProject: Project?
     @Binding var activeTasksCount: Int

@@ -255,7 +255,7 @@ struct PomPadDoMacApp: App {
                             Image(systemName: "calendar.badge.plus")
                             Text("for Today")
                         }
-                        .keyboardShortcut("c", modifiers: [.command, .option, .shift])
+                        .keyboardShortcut("c", modifiers: [.command, .control, .shift])
                         .disabled(selectedTasks.tasks.count == 0)
                         
                         Button {
@@ -270,7 +270,7 @@ struct PomPadDoMacApp: App {
                             Image(systemName: "calendar.badge.plus")
                             Text("for Due Date")
                         }
-                        .keyboardShortcut("c", modifiers: [.command, .option])
+                        .keyboardShortcut("c", modifiers: [.command, .control])
                         .disabled(selectedTasks.tasks.count == 0)
                     } label: {
                         Image(systemName: "calendar.badge.plus")

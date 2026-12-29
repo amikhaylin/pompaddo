@@ -22,25 +22,21 @@ enum MainViewTabs {
 struct MainView: View {
     @Environment(\.scenePhase) var scenePhase
     @Environment(\.modelContext) private var modelContext
+    @Environment(Refresher.self) var refresher
+    @Environment(FocusTimer.self) var timer
+    @Environment(FocusTask.self) var focusTask
     @CloudStorage("timerWorkSession") private var timerWorkSession: Double = UserDefaults.standard.value(forKey: "timerWorkSession") as? Double ?? 1500.0
     @CloudStorage("timerBreakSession") private var timerBreakSession: Double = UserDefaults.standard.value(forKey: "timerBreakSession") as? Double ?? 300.0
     @CloudStorage("timerLongBreakSession") private var timerLongBreakSession: Double = UserDefaults.standard.value(forKey: "timerLongBreakSession") as? Double ?? 1200.0
     @CloudStorage("timerWorkSessionsCount") private var timerWorkSessionsCount: Double = UserDefaults.standard.value(forKey: "timerWorkSessionsCount") as? Double ?? 4.0
     
-    @State var timer = FocusTimer(workInSeconds: 1500,
-                           breakInSeconds: 300,
-                           longBreakInSeconds: 1200,
-                           workSessionsCount: 4)
     
-    @State private var newTaskIsShowing = false
+    @Binding var newTaskIsShowing: Bool
     @State private var tab: MainViewTabs = .tasks
     
     @State private var focusMode: FocusTimerMode = .work
-    @State var focusTask = FocusTask()
     
-    @State private var refresher = Refresher()
-    
-    @State var selectedSideBarItem: SideBarItem? = .today
+    @Binding var selectedSideBarItem: SideBarItem?
     @State var selectedProject: Project?
     
     @State var activeTasksCount: Int = 0
@@ -221,6 +217,6 @@ struct MainView: View {
 #Preview {
     let previewer = try? Previewer()
     
-    MainView()
+    MainView(newTaskIsShowing: .constant(false), selectedSideBarItem: .constant(.inbox))
         .modelContainer(previewer!.container)
 }
